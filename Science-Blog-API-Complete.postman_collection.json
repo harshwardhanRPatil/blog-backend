@@ -1,0 +1,642 @@
+{
+  "info": {
+    "name": "Science Blog API - Complete Collection",
+    "description": "Complete API collection for Science Blog Backend with all endpoints including admin management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set(\"token\", jsonData.token);",
+                  "    console.log(\"✅ Token saved: \" + jsonData.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login with admin credentials. Default: admin/admin123"
+          }
+        },
+        {
+          "name": "Register New User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"testuser\",\n    \"email\": \"test@example.com\",\n    \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Register a new regular user (not admin)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📄 Public - Articles",
+      "item": [
+        {
+          "name": "Get All Published Articles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles"]
+            },
+            "description": "Fetch all published articles, ordered by date"
+          }
+        },
+        {
+          "name": "Get Article by Slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/quantum-computing-explained",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "quantum-computing-explained"]
+            },
+            "description": "Get a single article by its slug. Also increments view count."
+          }
+        },
+        {
+          "name": "Get Articles by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/category/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "category", "1"]
+            },
+            "description": "Get all articles in a specific category"
+          }
+        },
+        {
+          "name": "Search Articles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/search?keyword=quantum",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "search"],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "quantum",
+                  "description": "Search keyword"
+                }
+              ]
+            },
+            "description": "Search articles by keyword in title or content"
+          }
+        },
+        {
+          "name": "Get All Archive Years",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/archive/years",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "archive", "years"]
+            },
+            "description": "Get list of all years that have published articles"
+          }
+        },
+        {
+          "name": "Get Archive by Year",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/archive/2024",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "archive", "2024"]
+            },
+            "description": "Get all articles published in a specific year"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📁 Public - Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories"]
+            },
+            "description": "Get all categories"
+          }
+        },
+        {
+          "name": "Get Category by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories", "1"]
+            },
+            "description": "Get a single category by ID"
+          }
+        },
+        {
+          "name": "Get Category by Slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/slug/nuclear-energy",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories", "slug", "nuclear-energy"]
+            },
+            "description": "Get a category by its slug"
+          }
+        }
+      ]
+    },
+    {
+      "name": "👑 Admin - Article Management",
+      "item": [
+        {
+          "name": "Get All Articles (Including Unpublished)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "articles"]
+            },
+            "description": "Get all articles including drafts (admin only)"
+          }
+        },
+        {
+          "name": "Create Article - Nuclear Energy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"The Future of Nuclear Energy\",\n    \"content\": \"<h2>Introduction</h2><p>Nuclear energy is experiencing a renaissance with new reactor designs and advanced safety features. Small Modular Reactors (SMRs) are leading the charge...</p><h2>Key Advantages</h2><ul><li>Low carbon emissions</li><li>High energy density</li><li>Reliable baseload power</li></ul><h2>Conclusion</h2><p>The future of nuclear energy looks promising with continued innovation.</p>\",\n    \"excerpt\": \"Exploring the latest developments in nuclear energy technology and small modular reactors.\",\n    \"author\": \"Dr. Sarah Johnson\",\n    \"category\": {\n        \"id\": 1\n    },\n    \"featuredImageUrl\": \"https://example.com/nuclear-reactor.jpg\",\n    \"isPublished\": true,\n    \"tags\": \"nuclear, energy, SMR, reactors, clean energy\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "articles"]
+            },
+            "description": "Create a new article about nuclear energy"
+          }
+        },
+        {
+          "name": "Create Article - Quantum Computing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Understanding Quantum Entanglement\",\n    \"content\": \"<h2>What is Quantum Entanglement?</h2><p>Quantum entanglement is a physical phenomenon that occurs when pairs of particles become correlated in such a way that the quantum state of one particle cannot be described independently...</p><h2>Real-World Applications</h2><p>From quantum cryptography to quantum teleportation, entanglement is key to future technologies.</p>\",\n    \"excerpt\": \"An introduction to the fascinating world of quantum entanglement and its applications\",\n    \"author\": \"Dr. Jane Smith\",\n    \"category\": {\n        \"id\": 2\n    },\n    \"featuredImageUrl\": \"https://example.com/quantum.jpg\",\n    \"isPublished\": true,\n    \"tags\": \"quantum, physics, entanglement, computing\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "articles"]
+            },
+            "description": "Create article about quantum entanglement"
+          }
+        },
+        {
+          "name": "Create Article - Draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Work in Progress: Mars Colonization\",\n    \"content\": \"<p>Draft content about Mars colonization...</p>\",\n    \"excerpt\": \"An upcoming article about Mars colonization plans\",\n    \"author\": \"Your Name\",\n    \"category\": {\n        \"id\": 1\n    },\n    \"isPublished\": false,\n    \"tags\": \"mars, space, colonization, draft\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "articles"]
+            },
+            "description": "Create an unpublished draft article"
+          }
+        },
+        {
+          "name": "Update Article",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Updated: The Future of Nuclear Energy\",\n    \"content\": \"<p>Updated content with new research findings...</p>\",\n    \"excerpt\": \"Updated article with latest developments\",\n    \"author\": \"Dr. Sarah Johnson\",\n    \"category\": {\n        \"id\": 1\n    },\n    \"isPublished\": true,\n    \"tags\": \"nuclear, energy, updated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/articles/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "articles", "1"]
+            },
+            "description": "Update an existing article (change ID in URL)"
+          }
+        },
+        {
+          "name": "Publish Draft Article",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"isPublished\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/articles/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "articles", "1"]
+            },
+            "description": "Publish a draft article by setting isPublished to true"
+          }
+        },
+        {
+          "name": "Delete Article",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/articles/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "articles", "1"]
+            },
+            "description": "Delete an article permanently (change ID in URL)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "👑 Admin - Category Management",
+      "item": [
+        {
+          "name": "Create Category - Nuclear Energy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Nuclear Energy\",\n    \"description\": \"Articles about nuclear energy, reactors, and nuclear technology\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories"]
+            },
+            "description": "Create Nuclear Energy category"
+          }
+        },
+        {
+          "name": "Create Category - Quantum Computing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Quantum Computing\",\n    \"description\": \"Exploring quantum mechanics and quantum computers\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Create Category - Space Science",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Space Science\",\n    \"description\": \"Astronomy, astrophysics, and space exploration\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Create Category - AI",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Artificial Intelligence\",\n    \"description\": \"AI, machine learning, and neural networks\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Nuclear Energy & Technology\",\n    \"description\": \"Updated description for nuclear energy category\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories", "1"]
+            },
+            "description": "Update category details (change ID in URL)"
+          }
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories", "1"]
+            },
+            "description": "Delete a category (change ID in URL)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 Admin - User Management",
+      "item": [
+        {
+          "name": "Create New Admin User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text",
+                "description": "Must be logged in as admin"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"newadmin\",\n    \"email\": \"newadmin@scienceblog.com\",\n    \"password\": \"securepassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/create-admin",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users", "create-admin"]
+            },
+            "description": "Create a new admin user (requires existing admin token)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧪 Testing & Examples",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles"]
+            },
+            "description": "Quick test to see if API is running"
+          }
+        },
+        {
+          "name": "Test Create Complete Article",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"The Science Behind Black Holes\",\n    \"slug\": \"science-behind-black-holes\",\n    \"content\": \"<h2>Introduction</h2><p>Black holes are among the most fascinating objects in the universe...</p><h2>Formation</h2><p>When massive stars collapse...</p><h2>Event Horizon</h2><p>The point of no return...</p><h2>Conclusion</h2><p>Our understanding continues to evolve.</p>\",\n    \"excerpt\": \"Exploring the mysterious nature of black holes and how they form\",\n    \"author\": \"Prof. Stephen Hawking\",\n    \"category\": {\n        \"id\": 3\n    },\n    \"featuredImageUrl\": \"https://example.com/black-hole.jpg\",\n    \"isPublished\": true,\n    \"tags\": \"black holes, astronomy, space, physics, gravity\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "articles"]
+            },
+            "description": "Example of creating a complete article with all fields"
+          }
+        }
+      ]
+    }
+  ]
+}
