@@ -81,4 +81,19 @@ public interface ArticleRepository extends JpaRepository<Article, Long> {
            "OR LOWER(a.content) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
            "ORDER BY a.publishedDate DESC")
     List<Article> searchArticles(@Param("keyword") String keyword);
+
+    /**
+     * Retrieves all published articles from a specific year and category.
+     * Custom JPQL query combining both archive year and category filters.
+     * Only returns published articles.
+     *
+     * @param year the year to filter articles by (extracted from publishedDate)
+     * @param categoryId the ID of the category to filter by
+     * @return List of published articles from the specified year and category ordered by publishedDate descending
+     */
+    @Query("SELECT a FROM Article a WHERE a.isPublished = true " +
+           "AND YEAR(a.publishedDate) = :year " +
+           "AND a.category.id = :categoryId " +
+           "ORDER BY a.publishedDate DESC")
+    List<Article> findByYearAndCategory(@Param("year") int year, @Param("categoryId") Long categoryId);
 }

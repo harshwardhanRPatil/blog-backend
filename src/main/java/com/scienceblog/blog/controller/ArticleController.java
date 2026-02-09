@@ -22,6 +22,7 @@ import java.util.List;
  * GET  /api/articles/{slug}                    - Get article by slug
  * GET  /api/articles/category/{categoryId}     - Get articles by category
  * GET  /api/articles/archive/{year}            - Get articles from year
+ * GET  /api/articles/archive/{year}/category/{categoryId}  - Get articles from year and category
  * GET  /api/articles/archive/years             - Get available archive years
  * GET  /api/articles/search?keyword={keyword}  - Search articles
  */
@@ -99,6 +100,24 @@ public class ArticleController {
         return ResponseEntity.ok(articleService.getArchiveByYear(year));
     }
     
+    /**
+     * Retrieves all published articles from a specific year and category.
+     * Public endpoint - accessible to all users.
+     * Useful for archive page with category filtering on the frontend.
+     * Articles are sorted by publication date (newest first) within the specified year and category.
+     *
+     * URL: GET /api/articles/archive/{year}/category/{categoryId}
+     * Example: http://localhost:8080/api/articles/archive/2024/category/1
+     *
+     * @param year the year to filter articles by (e.g., 2024, 2023)
+     * @param categoryId the unique identifier of the category to filter by
+     * @return ResponseEntity containing a list of articles published in the specified year and category
+     */
+    @GetMapping("/archive/{year}/category/{categoryId}")
+    public ResponseEntity<List<Article>> getArchiveByYearAndCategory(@PathVariable int year, @PathVariable Long categoryId) {
+        return ResponseEntity.ok(articleService.getArchiveByYearAndCategory(year, categoryId));
+    }
+
     /**
      * Retrieves all distinct years for which published articles exist.
      * Public endpoint - accessible to all users.

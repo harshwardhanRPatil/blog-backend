@@ -2,7 +2,9 @@ package com.scienceblog.blog.service;
 
 import com.scienceblog.blog.model.Article;
 import com.scienceblog.blog.repository.ArticleRepository;
+import com.scienceblog.blog.exception.ConcurrentUpdateException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.orm.jpa.JpaOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -96,6 +98,19 @@ public class ArticleService {
         return articleRepository.searchArticles(keyword);
     }
     
+    /**
+     * Retrieves all published articles from a specific year and category.
+     * Public method - combines both archive year and category filters.
+     * Useful for archive page navigation with category filtering.
+     *
+     * @param year the year to filter articles by (e.g., 2024, 2023)
+     * @param categoryId the unique identifier of the category to filter by
+     * @return List of published articles from the specified year and category sorted by publishedDate in descending order
+     */
+    public List<Article> getArchiveByYearAndCategory(int year, Long categoryId) {
+        return articleRepository.findByYearAndCategory(year, categoryId);
+    }
+
     // ==================== ADMIN MANAGEMENT METHODS ====================
     // These methods handle full article management and are accessible from admin endpoints
 
@@ -135,10 +150,17 @@ public class ArticleService {
      * Preserves the article ID and updates all provided fields.
      * Automatically updates the updatedDate to current time.
      *
+     * OPTIMISTIC LOCKING:
+     * Uses version field to prevent lost updates from concurrent modifications.
+     * If another user has updated the article since this user fetched it,
+     * a ConcurrentUpdateException is thrown.
+     * User must refetch the article and retry.
+     *
      * @param id the unique identifier of the article to update
-     * @param updatedArticle the Article object containing updated values
+     * @param updatedArticle the Article object containing updated values (must include current version)
      * @return the updated Article object with new information
      * @throws RuntimeException if article with specified ID is not found
+     * @throws ConcurrentUpdateException if the article was modified by another user (version conflict)
      */
     @Transactional
     public Article updateArticle(Long id, Article updatedArticle) {
@@ -158,7 +180,14 @@ public class ArticleService {
             article.setSlug(updatedArticle.getSlug());
         }
         
-        return articleRepository.save(article);
+        try {
+            return articleRepository.save(article);
+        } catch (JpaOptimisticLockingFailureException e) {
+            throw new ConcurrentUpdateException(
+                "Article was modified by another user. Please refresh and try again. Article ID: " + id,
+                e
+            );
+        }
     }
     
     /**

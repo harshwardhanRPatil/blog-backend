@@ -135,6 +135,22 @@ public class Article {
     private Integer viewCount = 0;
     
     /**
+     * Version field for optimistic locking.
+     * Automatically incremented on every update by JPA/Hibernate.
+     * Used to prevent lost updates when multiple users edit the same article simultaneously.
+     *
+     * How it works:
+     * - Initial value: 0 (automatically managed by database)
+     * - When User A updates: version 0 → 1
+     * - When User B tries to update with old version 0: CONFLICT EXCEPTION
+     * - User B must refetch the article with new version and retry
+     *
+     * Throws: OptimisticLockException if stale version detected
+     */
+    @Version
+    private Long version;
+
+    /**
      * Comma-separated list of tags for the article.
      * Optional - can be null.
      * Used for additional categorization and searching.
