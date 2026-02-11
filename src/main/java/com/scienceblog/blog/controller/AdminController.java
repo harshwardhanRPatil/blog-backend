@@ -2,6 +2,7 @@ package com.scienceblog.blog.controller;
 
 import com.scienceblog.blog.model.Article;
 import com.scienceblog.blog.service.ArticleService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -79,7 +80,7 @@ public class AdminController {
      * @return ResponseEntity with the created article (HTTP 200) or error message (HTTP 400)
      */
     @PostMapping
-    public ResponseEntity<?> createArticle(@RequestBody Article article) {
+    public ResponseEntity<?> createArticle(@Valid @RequestBody Article article) {
         try {
             Article createdArticle = articleService.createArticle(article);
             return ResponseEntity.ok(createdArticle);

@@ -1,6 +1,8 @@
 package com.scienceblog.blog.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -38,6 +40,8 @@ public class Category {
      * Example: "Physics", "Biology", "Chemistry"
      */
     @Column(unique = true, nullable = false)
+    @NotBlank(message = "Category name is required")
+    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
     private String name;
     
     /**

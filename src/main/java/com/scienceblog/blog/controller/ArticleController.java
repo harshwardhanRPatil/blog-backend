@@ -82,40 +82,25 @@ public class ArticleController {
     public ResponseEntity<List<Article>> getArticlesByCategory(@PathVariable Long categoryId) {
         return ResponseEntity.ok(articleService.getArticlesByCategory(categoryId));
     }
-    
+
     /**
      * Retrieves all published articles from a specific year.
-     * Public endpoint - accessible to all users.
-     * Useful for implementing archive functionality on the frontend.
-     * Articles are sorted by publication date (newest first) within the specified year.
+     * Optionally filter by category using categoryId query parameter.
      *
      * URL: GET /api/articles/archive/{year}
-     * Example: http://localhost:8080/api/articles/archive/2024
-     *
-     * @param year the year to filter articles by (e.g., 2024, 2023)
-     * @return ResponseEntity containing a list of articles published in the specified year
+     * Examples:
+     *   - http://localhost:8080/api/articles/archive/2024
+     *   - http://localhost:8080/api/articles/archive/2024?categoryId=1
      */
     @GetMapping("/archive/{year}")
-    public ResponseEntity<List<Article>> getArchiveByYear(@PathVariable int year) {
+    public ResponseEntity<List<Article>> getArchiveByYear(
+            @PathVariable int year,
+            @RequestParam(required = false) Long categoryId) {
+
+        if (categoryId != null) {
+            return ResponseEntity.ok(articleService.getArchiveByYearAndCategory(year, categoryId));
+        }
         return ResponseEntity.ok(articleService.getArchiveByYear(year));
-    }
-    
-    /**
-     * Retrieves all published articles from a specific year and category.
-     * Public endpoint - accessible to all users.
-     * Useful for archive page with category filtering on the frontend.
-     * Articles are sorted by publication date (newest first) within the specified year and category.
-     *
-     * URL: GET /api/articles/archive/{year}/category/{categoryId}
-     * Example: http://localhost:8080/api/articles/archive/2024/category/1
-     *
-     * @param year the year to filter articles by (e.g., 2024, 2023)
-     * @param categoryId the unique identifier of the category to filter by
-     * @return ResponseEntity containing a list of articles published in the specified year and category
-     */
-    @GetMapping("/archive/{year}/category/{categoryId}")
-    public ResponseEntity<List<Article>> getArchiveByYearAndCategory(@PathVariable int year, @PathVariable Long categoryId) {
-        return ResponseEntity.ok(articleService.getArchiveByYearAndCategory(year, categoryId));
     }
 
     /**

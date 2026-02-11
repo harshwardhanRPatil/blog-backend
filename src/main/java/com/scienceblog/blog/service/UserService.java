@@ -13,6 +13,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 /**
  * Service class for managing user authentication and authorization.
  * Handles user registration, login, and admin creation.
@@ -21,19 +23,19 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class UserService {
-    
+
     @Autowired
     private UserRepository userRepository;
-    
+
     @Autowired
     private PasswordEncoder passwordEncoder;
-    
+
     @Autowired
     private JwtService jwtService;
-    
+
     @Autowired
     private AuthenticationManager authenticationManager;
-    
+
     /**
      * Registers a new user in the system.
      * Public method - handles user self-registration.
@@ -46,22 +48,43 @@ public class UserService {
      * @throws RuntimeException if username already exists or email already exists
      */
     public User registerUser(RegisterRequest request) {
-        if (userRepository.existsByUsername(request.getUsername())) {
+        // Check if username exists
+        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new RuntimeException("Username already exists");
         }
-        if (userRepository.existsByEmail(request.getEmail())) {
+
+        // Check if email exists
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new RuntimeException("Email already exists");
         }
-        
+
+        // ADD THIS PASSWORD VALIDATION ↓
+        String password = request.getPassword();
+        if (password.length() < 8) {
+            throw new RuntimeException("Password must be at least 8 characters long");
+        }
+        if (!password.matches(".*[A-Z].*")) {
+            throw new RuntimeException("Password must contain at least one uppercase letter");
+        }
+        if (!password.matches(".*[a-z].*")) {
+            throw new RuntimeException("Password must contain at least one lowercase letter");
+        }
+        if (!password.matches(".*[0-9].*")) {
+            throw new RuntimeException("Password must contain at least one number");
+        }
+        // END PASSWORD VALIDATION ↑
+
+        // Create new user
         User user = new User();
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole("USER");
-        
+        user.setCreatedDate(LocalDateTime.now());
+
         return userRepository.save(user);
     }
-    
+
     /**
      * Authenticates a user and returns a JWT token.
      * Public method - handles user login operations.
@@ -75,20 +98,20 @@ public class UserService {
      */
     public LoginResponse loginUser(LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
-            new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
+                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
         );
-        
+
         if (authentication.isAuthenticated()) {
             String token = jwtService.generateToken(request.getUsername());
             User user = userRepository.findByUsername(request.getUsername())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-            
+
             return new LoginResponse(token, user.getUsername(), user.getRole());
         } else {
             throw new UsernameNotFoundException("Invalid username or password");
         }
     }
-    
+
     /**
      * Creates a new admin user in the system.
      * Admin-only method - only existing admins can create other admins.
@@ -96,7 +119,7 @@ public class UserService {
      * Assigns "ADMIN" role to the newly created user.
      *
      * @param username the unique username for the new admin
-     * @param email the unique email address for the new admin
+     * @param email    the unique email address for the new admin
      * @param password the plain-text password to be encoded and stored
      * @return the created User object with ADMIN role
      */

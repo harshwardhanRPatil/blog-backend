@@ -5,6 +5,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  * JPA Entity representing a blog article.
@@ -40,6 +43,8 @@ public class Article {
      * Example: "Quantum Physics Explained"
      */
     @Column(nullable = false)
+    @NotBlank(message = "Title is required")
+    @Size(min = 3, max = 255, message = "Title must be between 3 and 255 characters")
     private String title;
     
     /**
@@ -59,6 +64,8 @@ public class Article {
      * Can contain HTML or markdown formatted text.
      */
     @Column(columnDefinition = "TEXT", nullable = false)
+    @NotBlank(message = "Content is required")
+    @Size(min = 10, message = "Content must be at least 10 characters")
     private String content;
     
     /**
@@ -79,6 +86,7 @@ public class Article {
      * Can be null (article can exist without a category).
      */
     @ManyToOne(fetch = FetchType.EAGER)
+    @NotNull(message = "Category is required")
     @JoinColumn(name = "category_id")
     private Category category;
     
