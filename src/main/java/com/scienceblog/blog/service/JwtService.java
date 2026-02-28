@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+import org.springframework.security.core.userdetails.UserDetails;
 
 /**
  * Service class for JWT (JSON Web Token) operations.
@@ -106,18 +107,27 @@ public class JwtService {
         final String username = extractUsername(token);
         return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
     }
-    
+
     /**
-     * Generates a new JWT token for a user.
-     * Creates a token with the username as the subject.
+     * Generates a new JWT token for a user with their role.
+     * Creates a token with the username as the subject and role as a claim.
      * Token expiration is set based on the configured expiration duration.
      *
-     * @param username the username to encode in the token
+     * @param userDetails the UserDetails object containing username and authorities
      * @return the generated JWT token string
      */
-    public String generateToken(String username) {
+    public String generateToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
-        return createToken(claims, username);
+
+        // Extract roles/authorities and add to claims
+        String role = userDetails.getAuthorities().stream()
+                .findFirst()
+                .map(auth -> auth.getAuthority())
+                .orElse("");
+
+        claims.put("role", role);
+
+        return createToken(claims, userDetails.getUsername());
     }
     
     /**
